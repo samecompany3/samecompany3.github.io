@@ -74,7 +74,7 @@ footer{text-align:center;color:var(--muted);font-size:11.5px;margin-top:32px}
   <header>
     <span class="eyebrow" id="eyebrow">約1分・選ぶだけ</span>
     <h1 id="title">無料ロードマップ作成会<br><em>お申し込み前アンケート</em></h1>
-    <p class="lead" id="lead">あなたの状況に合わせたロードマップをご用意するため、7つの質問にお答えください。回答をLINEで送っていただいたあと、日程のご案内をお送りします。</p>
+    <p class="lead" id="lead">あなたの状況に合わせたロードマップをご用意するため、7つの質問にお答えください。回答をLINEで送っていただいたあと、今後のご案内をお送りします。</p>
     <div class="meta" id="meta"><span>全7問</span><span>選ぶだけ</span><span>回答はLINEで送信</span></div>
   </header>
 
@@ -103,7 +103,7 @@ footer{text-align:center;color:var(--muted);font-size:11.5px;margin-top:32px}
     <div class="gift">
       <h3>LINEで回答を送信すると<br>お申し込みが完了します</h3>
       <ul>
-        <li>日程調整のご連絡をお送りします</li>
+        <li id="nextStep">日程調整のご連絡をお送りします</li>
         <li>参加特典：SNS非公開の実売データ共有</li>
         <li>参加特典：アカウント添削チケット</li>
       </ul>
@@ -119,7 +119,8 @@ footer{text-align:center;color:var(--muted);font-size:11.5px;margin-top:32px}
 <script>
 /* ===== 設定 ===== */
 const LINE_ID = "@336zoiov";
-const KEYWORD = "ロードマップ申込"; // AiCmo自動応答（前方一致）のキーワード
+const KEYWORD = "ロードマップ申込"; // AiCmo自動応答（含む）のキーワード：日程調整へ進む
+const KEYWORD_CHECK = "ロードマップ相談"; // カードを「作れない」と答えた人：日程調整を送らず手動対応
 
 
 const SURVEY = [
@@ -175,7 +176,10 @@ form.addEventListener("submit", e => {
     missing[0].scrollIntoView({behavior:"smooth",block:"start"});
     return;
   }
-  document.getElementById("lineBtn").href = lineUrl(KEYWORD + "\n\n【アンケート】\n" + surveyText());
+  const cardIdx = SURVEY.findIndex(s => s.key === "クレジットカード");
+  const needCheck = picked("s" + (cardIdx + 1)).value === "作れない";
+  document.getElementById("nextStep").textContent = needCheck ? "ご状況に合わせた進め方をご連絡します" : "日程調整のご連絡をお送りします";
+  document.getElementById("lineBtn").href = lineUrl((needCheck ? KEYWORD_CHECK : KEYWORD) + "\n\n【アンケート】\n" + surveyText());
   form.hidden = true;
   document.querySelector(".progress").hidden = true;
   const done = document.getElementById("done");
